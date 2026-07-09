@@ -3367,6 +3367,8 @@ body[data-a1-mix-visual="1"] #rightTop > .card > .cardBody{
 }
 </style>
 
+<link rel="stylesheet" href="./mobile-responsive-fix.css">
+<script defer src="./mobile-responsive-fix.js"></script>
 </head>
 <body data-music-mode="p1" data-a1-only="1" data-now-compact="1" data-p1-fullscreen="0" data-queue-grid="1">
 <div id="buildBadge">v3.9.7</div>
@@ -10210,8 +10212,11 @@ $("#importBtn").addEventListener("click", async ()=>{
     const cbs = $$("input[data-check]");
     const total = cbs.length;
     const done = cbs.filter(x=>x.checked).length;
-    $("#progText").textContent = `${done} / ${total}`;
-    $("#progBar").style.width = (total ? Math.round(done/total*100) : 0) + "%";
+    const progText = $("#progText");
+    const progBar = $("#progBar");
+    if (!progText || !progBar) return;
+    progText.textContent = `${done} / ${total}`;
+    progBar.style.width = (total ? Math.round(done/total*100) : 0) + "%";
   }
   function bindChecks() {
     $$("input[data-check]").forEach(cb=> {
@@ -37134,7 +37139,10 @@ function getFrameDoc(module){
         }
       }
     });
-    obs.observe(document.documentElement || document.body, { childList: true, subtree: true });
+    const root = document.documentElement || document.body;
+    try {
+      if (root && root.nodeType === 1) obs.observe(root, { childList: true, subtree: true });
+    } catch(_e) {}
     window.__hhv514Obs = obs;
   }
 
